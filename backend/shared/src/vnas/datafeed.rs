@@ -57,7 +57,7 @@ pub enum PositionType {
     Atct,
 }
 
-#[derive(Serialize, Deserialize, Copy, Clone, Debug)]
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, specta::Type)]
 pub enum UserRating {
     Observer,
     Student1,
