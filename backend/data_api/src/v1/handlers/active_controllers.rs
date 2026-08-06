@@ -5,7 +5,7 @@ use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use serde::{Deserialize, Serialize};
-use shared::vnas::datafeed::{DatafeedRoot, UserRating};
+use shared::vnas::datafeed::{DatafeedRoot, UserRating, parse_callsign};
 use std::collections::HashSet;
 
 #[derive(Deserialize)]
@@ -36,9 +36,16 @@ fn filter_active_controllers(
 ) -> Vec<ActiveControllerProfileDto> {
     feed.controllers
         .iter()
-        .filter(|c| requested.contains(&c.vatsim_data.callsign.to_uppercase()))
-        .map(|c| ActiveControllerProfileDto {
-            callsign: c.vatsim_data.callsign.clone(),
+        .filter_map(|c| {
+            // Mirrors datafeed_processor's parse_callsign: group by prefix+suffix only,
+            // ignoring any sector infix (e.g. "MSP_21_CTR" groups under "MSP_CTR"), since
+            // that's the same grouping the leaderboard's callsigns are keyed by.
+            let (prefix, _infix, suffix) = parse_callsign(&c.vatsim_data.callsign).ok()?;
+            let callsign = format!("{prefix}_{suffix}");
+            requested.contains(&callsign.to_uppercase()).then_some((c, callsign))
+        })
+        .map(|(c, callsign)| ActiveControllerProfileDto {
+            callsign,
             cid: c.vatsim_data.cid.clone(),
             name: c.vatsim_data.real_name.clone(),
             rating: c.vatsim_data.user_rating,
@@ -121,6 +128,33 @@ mod tests {
 
         assert_eq!(result.len(), 1);
         assert_eq!(result[0].callsign, "PHX_TWR");
+    }
+
+    #[test]
+    fn matches_sector_qualified_callsigns_by_prefix_and_suffix() {
+        let feed = DatafeedRoot {
+            updated_at: Utc.with_ymd_and_hms(2026, 8, 5, 0, 0, 0).unwrap(),
+            controllers: vec![make_controller("MSP_21_CTR", "123456", "Alex Example")],
+        };
+        let requested = parse_requested_callsigns("MSP_CTR");
+
+        let result = filter_active_controllers(&feed, &requested);
+
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].callsign, "MSP_CTR");
+    }
+
+    #[test]
+    fn skips_callsigns_that_do_not_parse_into_prefix_and_suffix() {
+        let feed = DatafeedRoot {
+            updated_at: Utc.with_ymd_and_hms(2026, 8, 5, 0, 0, 0).unwrap(),
+            controllers: vec![make_controller("TOWER", "123456", "Alex Example")],
+        };
+        let requested = parse_requested_callsigns("TOWER");
+
+        let result = filter_active_controllers(&feed, &requested);
+
+        assert_eq!(result.len(), 0);
     }
 
     #[test]
