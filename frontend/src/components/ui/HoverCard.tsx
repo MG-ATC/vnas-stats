@@ -9,7 +9,7 @@ import { cn } from "~/libs/cn";
 const HoverCardTrigger = HoverCardPrimitive.Trigger;
 
 const HoverCard: Component<HoverCardPrimitive.HoverCardRootProps> = (props) => {
-  return <HoverCardPrimitive.Root gutter={4} {...props} />;
+  return <HoverCardPrimitive.Root gutter={4} openDelay={300} {...props} />;
 };
 
 type HoverCardContentProps<T extends ValidComponent = "div"> =
@@ -23,7 +23,7 @@ const HoverCardContent = <T extends ValidComponent = "div">(
     <HoverCardPrimitive.Portal>
       <HoverCardPrimitive.Content
         class={cn(
-          "animate-in fade-in-0 zoom-in-95 z-50 w-72 origin-[var(--kb-popover-content-transform-origin)] overflow-hidden rounded-md border bg-popover p-4 text-sm text-popover-foreground shadow-md",
+          "animate-in fade-in-0 zoom-in-95 z-50 max-w-72 origin-[var(--kb-popover-content-transform-origin)] overflow-hidden rounded-md border bg-popover p-4 text-sm text-popover-foreground shadow-md",
           local.class,
         )}
         {...others}
