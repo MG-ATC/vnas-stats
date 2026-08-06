@@ -11,7 +11,7 @@ use shared::vnas::datafeed::{DatafeedRoot, VnasEnvironment, datafeed_url};
 use sqlx::{Pool, Postgres};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::RwLock;
+use tokio::sync::Mutex;
 
 pub type OauthClient = Client<
     BasicErrorResponse,
@@ -62,23 +62,22 @@ struct CachedDatafeed {
 
 #[derive(Clone)]
 pub struct DatafeedCache {
-    inner: Arc<RwLock<Option<CachedDatafeed>>>,
+    inner: Arc<Mutex<Option<CachedDatafeed>>>,
 }
 
 impl DatafeedCache {
     pub fn new() -> Self {
         Self {
-            inner: Arc::new(RwLock::new(None)),
+            inner: Arc::new(Mutex::new(None)),
         }
     }
 
     pub async fn get_or_fetch(&self, client: &reqwest::Client) -> Result<DatafeedRoot, reqwest::Error> {
-        {
-            let guard = self.inner.read().await;
-            if let Some(cached) = guard.as_ref() {
-                if cached.fetched_at.elapsed() < LIVE_DATAFEED_CACHE_TTL {
-                    return Ok(cached.data.clone());
-                }
+        let mut guard = self.inner.lock().await;
+
+        if let Some(cached) = guard.as_ref() {
+            if cached.fetched_at.elapsed() < LIVE_DATAFEED_CACHE_TTL {
+                return Ok(cached.data.clone());
             }
         }
 
@@ -90,7 +89,6 @@ impl DatafeedCache {
             .json::<DatafeedRoot>()
             .await?;
 
-        let mut guard = self.inner.write().await;
         *guard = Some(CachedDatafeed {
             fetched_at: Instant::now(),
             data: fresh.clone(),
