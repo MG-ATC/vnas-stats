@@ -76,7 +76,7 @@ export default function App() {
         }
       }
     });
-    return ids;
+    return ids.sort();
   });
 
   const activeControllersQuery = useActiveControllersQuery(activeCallsigns, {
@@ -220,7 +220,7 @@ export default function App() {
                                     </div>
                                   }
                                 >
-                                  {(profile) => {
+                                  {(profiles) => {
                                     const [open, setOpen] = createSignal(false);
                                     return (
                                       <HoverCard open={open()} onOpenChange={setOpen}>
@@ -232,7 +232,18 @@ export default function App() {
                                           {item.prefix}_{item.suffix}
                                         </HoverCardTrigger>
                                         <HoverCardContent>
-                                          <ControllerProfileCard profile={profile()} />
+                                          <div class="flex flex-col gap-3">
+                                            <For each={profiles()}>
+                                              {(profile, i) => (
+                                                <>
+                                                  <Show when={i() > 0}>
+                                                    <div class="border-t border-border" />
+                                                  </Show>
+                                                  <ControllerProfileCard profile={profile} />
+                                                </>
+                                              )}
+                                            </For>
+                                          </div>
                                         </HoverCardContent>
                                       </HoverCard>
                                     );

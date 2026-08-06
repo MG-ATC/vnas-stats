@@ -43,10 +43,11 @@ export function useActiveControllersQuery(
 
 export function buildActiveControllerLookup(
   profiles: ActiveControllerProfileDto[],
-): Record<string, ActiveControllerProfileDto> {
-  const lookup: Record<string, ActiveControllerProfileDto> = {};
+): Record<string, ActiveControllerProfileDto[]> {
+  const lookup: Record<string, ActiveControllerProfileDto[]> = {};
   for (const profile of profiles) {
-    lookup[profile.callsign.toUpperCase()] = profile;
+    const key = profile.callsign.toUpperCase();
+    (lookup[key] ??= []).push(profile);
   }
   return lookup;
 }
