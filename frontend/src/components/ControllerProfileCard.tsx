@@ -3,6 +3,7 @@ import type { ActiveControllerProfileDto, UserRating } from "@/bindings";
 
 const LINK_REGEX =
   /https?:\/\/[^\s]+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[^\s]*)?/g;
+const HAS_PROTOCOL = /^https?:\/\//;
 
 function linkify(text: string): (string | { url: string; label: string })[] {
   const parts: (string | { url: string; label: string })[] = [];
@@ -11,7 +12,7 @@ function linkify(text: string): (string | { url: string; label: string })[] {
     const label = match[0];
     const index = match.index ?? 0;
     if (index > lastIndex) parts.push(text.slice(lastIndex, index));
-    parts.push({ url: label.startsWith("http") ? label : `https://${label}`, label });
+    parts.push({ url: HAS_PROTOCOL.test(label) ? label : `https://${label}`, label });
     lastIndex = index + label.length;
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex));
