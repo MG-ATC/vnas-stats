@@ -1,4 +1,22 @@
+import { For } from "solid-js";
 import type { ActiveControllerProfileDto, UserRating } from "@/bindings";
+
+const LINK_REGEX =
+  /https?:\/\/[^\s]+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[^\s]*)?/g;
+
+function linkify(text: string): (string | { url: string; label: string })[] {
+  const parts: (string | { url: string; label: string })[] = [];
+  let lastIndex = 0;
+  for (const match of text.matchAll(LINK_REGEX)) {
+    const label = match[0];
+    const index = match.index ?? 0;
+    if (index > lastIndex) parts.push(text.slice(lastIndex, index));
+    parts.push({ url: label.startsWith("http") ? label : `https://${label}`, label });
+    lastIndex = index + label.length;
+  }
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+  return parts;
+}
 
 const RATING_LABELS: Record<UserRating, string> = {
   Observer: "OBS",
@@ -26,9 +44,26 @@ export function ControllerProfileCard(props: { profile: ActiveControllerProfileD
       </div>
       <div class="text-xs text-muted-foreground">CID {props.profile.cid}</div>
       <p class="mt-1 text-sm whitespace-pre-line">
-        {props.profile.controllerInfo.trim().length > 0
-          ? props.profile.controllerInfo
-          : "No remarks"}
+        {props.profile.controllerInfo.trim().length > 0 ? (
+          <For each={linkify(props.profile.controllerInfo)}>
+            {(part) =>
+              typeof part === "string" ? (
+                part
+              ) : (
+                <a
+                  href={part.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="underline hover:text-foreground"
+                >
+                  {part.label}
+                </a>
+              )
+            }
+          </For>
+        ) : (
+          "No remarks"
+        )}
       </p>
     </div>
   );
