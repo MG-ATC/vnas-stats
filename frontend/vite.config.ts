@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -10,8 +10,5 @@ export default defineConfig({
       "~": path.resolve(__dirname, "./src"),
       "@": path.resolve(__dirname, "./src"),
     },
-  },
-  test: {
-    environment: "node",
   },
 });
