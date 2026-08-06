@@ -23,7 +23,7 @@ const HoverCardContent = <T extends ValidComponent = "div">(
     <HoverCardPrimitive.Portal>
       <HoverCardPrimitive.Content
         class={cn(
-          "animate-in fade-in-0 zoom-in-95 z-50 max-w-72 origin-[var(--kb-popover-content-transform-origin)] overflow-hidden rounded-md border bg-popover p-4 text-sm text-popover-foreground shadow-md",
+          "animate-in fade-in-0 zoom-in-95 z-50 max-w-md origin-[var(--kb-popover-content-transform-origin)] overflow-hidden rounded-md border bg-popover p-4 text-sm text-popover-foreground shadow-md",
           local.class,
         )}
         {...others}
