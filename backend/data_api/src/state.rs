@@ -60,10 +60,6 @@ struct CachedDatafeed {
     data: DatafeedRoot,
 }
 
-/// Short-TTL in-memory cache of the vNAS live datafeed, so that many
-/// concurrent requests for active-controller profiles within the same
-/// ~15s window trigger a single upstream fetch instead of one each.
-/// Nothing here is persisted to the database.
 #[derive(Clone)]
 pub struct DatafeedCache {
     inner: Arc<RwLock<Option<CachedDatafeed>>>,

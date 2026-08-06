@@ -5,7 +5,7 @@ use crate::v1::handlers::stats::{get_activity_timeseries, get_iron_mic_stats};
 use crate::v1::middleware::auth::require_auth;
 use axum::Router;
 use axum::middleware::from_fn_with_state;
-use axum::routing::get;
+use axum::routing::{get, post};
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::<AppState>::new()
@@ -14,7 +14,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/auth/logout", get(logout))
         .route("/auth/me", get(me))
         .route("/callsigns/top", get(get_iron_mic_stats))
-        .route("/controllers/active", get(get_active_controllers))
+        .route("/controllers/active", post(get_active_controllers))
         .merge(protected_routes(&state))
 }
 

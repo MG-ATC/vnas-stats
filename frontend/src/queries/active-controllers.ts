@@ -4,17 +4,21 @@ import { ActiveControllerProfileDto } from "@/bindings";
 const DEFAULT_REFETCH_INTERVAL = 60_000;
 const DEFAULT_API_BASE_URL = "http://localhost:8080";
 
-const getActiveControllersApiUrl = (callsigns: string[]) => {
+const getActiveControllersApiUrl = () => {
   const apiBase = import.meta.env.VITE_API_BASE_URL ?? DEFAULT_API_BASE_URL;
   const base = apiBase.replace(/\/$/, "");
 
-  return `${base}/v1/controllers/active?callsigns=${encodeURIComponent(callsigns.join(","))}`;
+  return `${base}/v1/controllers/active`;
 };
 
 export const fetchActiveControllers = async (
   callsigns: string[],
 ): Promise<ActiveControllerProfileDto[]> => {
-  const resp = await fetch(getActiveControllersApiUrl(callsigns));
+  const resp = await fetch(getActiveControllersApiUrl(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ callsigns }),
+  });
   if (!resp.ok) {
     throw new Error(`Failed to load active controllers: ${resp.status}`);
   }

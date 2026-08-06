@@ -8,10 +8,6 @@ pub enum CallsignParseError {
     IncorrectFormat(usize),
 }
 
-/// Splits a vNAS/VATSIM callsign into `(prefix, sector infix, suffix)`, e.g.
-/// `"MSP_CTR"` -> `("MSP", None, "CTR")` and `"MSP_21_CTR"` -> `("MSP", Some("21"), "CTR")`.
-/// This is the canonical parsing used to group sessions/lookups by prefix+suffix,
-/// ignoring any sector-specific infix segment.
 pub fn parse_callsign(callsign: &str) -> Result<(&str, Option<&str>, &str), CallsignParseError> {
     let parts: Vec<&str> = callsign.split('_').collect();
     match parts.len() {
